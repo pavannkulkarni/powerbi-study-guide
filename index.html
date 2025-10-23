@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Chosen Palette: Warm Neutrals (Stone, Sky Blue) -->
+    <!-- Application Structure Plan: Designed as an interactive study app, not a linear document. A sticky, tab-based navigation filters Q&A categories (General, Modeling, DAX, etc.). The Q&A pairs are presented as an accordion/flashcard list, where users click a question to reveal the answer. When a category is selected, a brief introductory text block for that section also appears. This task-oriented structure (filtering by topic, self-testing via accordion) is optimized for interview preparation and active recall, which is more usable than passively reading the original document. -->
+    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Power BI Interview Study Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        .active-nav {
+            background-color: #0369a1; /* sky-700 */
+            color: white;
+        }
+        .inactive-nav {
+            background-color: white;
+            color: #0369a1; /* sky-700 */
+            border: 1px solid #e5e7eb; /* gray-200 */
+        }
+        .inactive-nav:hover {
+            background-color: #f9fafb; /* gray-50 */
+        }
+        .qa-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .qa-answer.is-open {
+            max-height: 2000px; /* Increased max-height for expanded content */
+            transition: max-height 0.5s ease-in;
+        }
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        .is-open .toggle-icon {
+            transform: rotate(45deg);
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans">
+
+    <header class="bg-white shadow-md">
+        <div class="container mx-auto max-w-5xl px-4 py-6">
+            <h1 class="text-3xl font-bold text-sky-800">Power BI Interview Study Guide</h1>
+            <p class="mt-2 text-lg text-stone-600">An interactive app to review key concepts for your Power BI interview. Select a topic to filter the questions, then click any question to reveal the answer.</p>
+        </div>
+    </header>
+
+    <nav id="nav-bar" class="sticky top-0 bg-white/95 backdrop-blur-sm shadow-md z-10 py-4">
+        <div class="container mx-auto max-w-5xl px-4 flex flex-wrap gap-2 justify-center">
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 active-nav" data-category="all">All Topics</button>
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 inactive-nav" data-category="general">General Concepts</button>
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 inactive-nav" data-category="modeling">Modeling & ETL</button>
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 inactive-nav" data-category="dax">DAX</button>
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 inactive-nav" data-category="reporting">Reporting & Visuals</button>
+            <button class="nav-btn px-4 py-2 rounded-full font-medium text-sm transition-colors duration-200 inactive-nav" data-category="security">Security</button>
+        </div>
+    </nav>
+
+    <main class="container mx-auto max-w-5xl px-4 py-8">
+        <div id="qa-container" class="space-y-4">
+
+            <!-- Section Intros -->
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="all" style="display: block;">
+                <p class="text-stone-700">Showing all questions. Use the filters above to focus on a specific topic.</p>
+            </div>
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="general" style="display: none;">
+                <p class="text-stone-700">This section covers the fundamental components of the Power BI ecosystem, from the desktop and cloud services to licensing and data connection types.</p>
+            </div>
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="modeling" style="display: none;">
+                <p class="text-stone-700">Explore core data modeling principles, including connection modes (Import vs. Direct Query), table relationships, data quality (handling blanks), schema design, and query optimization.</p>
+            </div>
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="dax" style="display: none;">
+                <p class="text-stone-700">DAX (Data Analysis Expressions) is the formula language of Power BI. This section covers its most important concepts, from basic aggregations to complex time-intelligence.</p>
+            </div>
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="reporting" style="display: none;">
+                <p class="text-stone-700">This section focuses on the end-user experience: building dynamic reports, choosing the right visuals, and diagnosing performance issues.</p>
+            </div>
+            <div class="section-intro mb-6 p-4 bg-sky-50 border-l-4 border-sky-300 rounded-r-lg" data-category="security" style="display: none;">
+                <p class="text-stone-700">Learn how to handle data access through features like Row-Level Security (RLS), which allows you to restrict data view based on the user.</p>
+            </div>
+
+            <!-- Q&A Cards - GENERAL CONCEPTS -->
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is Power BI? What are its main components?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Power BI is a business intelligence tool by Microsoft for dashboarding, data analysis, and visualization. Its main components include:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Power BI Desktop:</strong> A Windows application for creating reports and models.</li>
+                            <li><strong>Power BI Service:</strong> A cloud-based service for sharing and collaboration.</li>
+                            <li><strong>Power BI Mobile:</strong> Apps for viewing reports on mobile devices.</li>
+                            <li><strong>Power BI Gateway:</strong> A bridge for refreshing on-premise data sources.</li>
+                            <li><strong>Visualizations:</strong> The charts, graphs, and maps used to display data.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Difference between Power BI Desktop and Power BI Service?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Desktop</strong> is a free Windows application used for the heavy lifting: connecting to data, transforming it (ETL), building the data model, and creating reports. <strong>Service</strong> is the cloud-based platform (SaaS) where you publish reports. It's used for sharing, collaboration, creating dashboards, and setting up scheduled data refreshes.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is a **Data Gateway**, and why is it necessary?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>A <strong>Data Gateway</strong> is software installed on an on-premise server or machine. It acts as a secure bridge, allowing the Power BI Service (the cloud component) to connect to, access, and refresh data that lives within an organization's private network (like SQL servers or local file shares) without having to expose those sources directly to the internet. It is essential for all scheduled refreshes of on-premise data.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is a Live Connection, and what is its primary limitation?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>A <strong>Live Connection</strong> is a data connection mode, similar to Direct Query, but specifically for data originating from Azure Analysis Services or SQL Server Analysis Services (SSAS). Its <strong>primary limitation</strong> is that Power BI acts only as a visualization layer. No data transformation, data modeling, or new measures can be created within Power BI Desktop; all of that logic must exist in the source Analysis Services model.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is Incremental Refresh vs. Scheduled Refresh?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Scheduled Refresh</strong> reloads the entire dataset periodically. This is simple but inefficient for large datasets. <strong>Incremental Refresh</strong> is a feature (for Premium/PPU licenses) that updates only changed or newly added data. It partitions the data (e.g., by date) and only refreshes recent partitions, making it much faster and less resource-intensive.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="general">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">When should an organization use a Premium license?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>An organization should opt for a Premium license (now part of Fabric capacity) primarily when it has a large number of report consumers. A key benefit is that if a report is hosted in a Premium capacity, it can be shared with viewers who have a <strong>Free license</strong>, eliminating the need to assign a Pro license to every consumer. Premium also offers larger dataset sizes, higher refresh rates, and features like Incremental Refresh.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Cards - MODELING & ETL -->
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is Direct Query vs. Import Mode?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Import Mode</strong> (default) loads the entire dataset into Power BI's in-memory engine (VertiPaq). This provides very fast performance for interactions. <strong>Direct Query</strong> keeps the data in the source database. Power BI sends queries to the source data in real-time as users interact with visuals. Direct Query is recommended for **very large datasets** (too big to import) or when **real-time data** is required, but it can be slower.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is **Query Folding**, and why is it important?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Query Folding</strong> is Power Query's ability to translate your M language transformation steps back into a single native query (e.g., SQL) and execute it entirely on the source database server. This is critical for performance because the heavy lifting (filtering, aggregation, sorting) is done by the powerful source system, reducing the volume of data transferred to Power BI and speeding up the overall ETL process.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain the **Star Schema** vs. **Snowflake Schema** difference.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>The **Star Schema** is the preferred and most efficient model in Power BI, consisting of a central **Fact Table** (containing measures and keys) directly connected to surrounding **Dimension Tables** (containing descriptive attributes).  **Snowflake Schema** is a more complex variation where dimension tables are normalized and branch out into sub-dimension tables. Star is better for performance due to simpler relationships, while Snowflake is better for data integrity/storage efficiency in the warehouse.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is the purpose of the **M language** in Power BI?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>M (officially Power Query Formula Language) is the functional, case-sensitive language used in the **Power Query Editor**. Its sole purpose is to perform the **ETL (Extract, Transform, Load)** operations, defining all the steps needed to clean, shape, combine, and aggregate data sources before the final, structured data is loaded into the Power BI Data Model for analysis.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Describe the multi-step approach for handling missing or blank data.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>A robust approach involves several steps:</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li><strong>Consult the Business Owner:</strong> First, understand the significance of the missing data. Is it critical? Why is it missing?</li>
+                            <li><strong>Substitute:</strong> If appropriate, use statistical methods to replace missing values (e.g., with the mean, median, or mode). For time-series data, you might use a forward or backward fill. DAX functions like `COALESCE()` or `ISBLANK()` can be used to substitute a default (like 0) in measures.</li>
+                            <li><strong>Remove:</strong> Only as a last resort. You can remove rows or columns in Power Query, but only if the missing data is substantial and non-critical to the analysis.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you connect multiple data sources and merge them?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>You use the <strong>Power Query Editor</strong> in Power BI Desktop. You connect to each data source (e.g., Excel, SQL, Web API) individually. Then, within Power Query, you can use operations like <strong>Merge Queries</strong> (similar to a SQL JOIN) to combine tables based on a common column, or <strong>Append Queries</strong> to stack tables (like a SQL UNION) that have the same structure.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain Cardinality in Data Modeling.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Cardinality refers to the type of relationship between two tables, specifically the uniqueness of values in the key columns. The common types are:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>One-to-Many (1:*)</strong>: The most common and ideal type (e.g., one 'Product' table row matches many 'Sales' table rows).</li>
+                            <li><strong>Many-to-One (*:1)</strong>: The same as one-to-many, just viewed from the other direction.</li>
+                            <li><strong>One-to-One (1:1)</strong>: Often indicates that the tables could be merged.</li>
+                            <li><strong>Many-to-Many (*:*)</strong>: Should be avoided as it can cause ambiguity. Typically resolved by using a "bridge" or "junction" table.</li>
+                        </ul>
+                        <p class="mt-2">Proper cardinality is crucial for model performance and ensuring filters propagate correctly.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What warning does Power BI give for a many-to-many relationship?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Power BI will display a warning that a many-to-many relationship can result in <strong>ambiguous results</strong>. A practical cause for this is when a dimension table, which should have a unique key (like `ProductID`), contains **duplicate values** in that key column, and you try to relate it to a fact table.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain the purpose of a degenerate dimension.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>A <strong>degenerate dimension</strong> is a dimension attribute (like an Order Number, Invoice Number, or Transaction ID) that resides **directly within the fact table** instead of in its own separate, linked dimension table. This is done for efficiency when the attribute is used for grouping or filtering but has no other descriptive attributes (e.g., there's no "Order Date" or "Order Status" to put in a full 'Orders' dimension table).</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What are the conditions for successfully appending two tables?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>To successfully append two tables (stack them vertically) in Power Query:</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li>The column headers (names) in both tables should be the same.</li>
+                            <li>The data types for corresponding columns should be the same.</li>
+                        </ol>
+                        <p class="mt-2">If columns differ, Power Query will still append, but unmatched columns will simply show <strong>null</strong> values in the rows from the table that lacked that column.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="modeling">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you optimize Power BI report performance?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Performance optimization involves multiple layers:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Data Model:</strong> Reduce model size by removing unused columns and rows. Use a <strong>Star Schema</strong> (fact and dimension tables) instead of one large flat table. Set proper cardinality.</li>
+                            <li><strong>Power Query:</strong> Optimize queries, filter data as early as possible (at the source), and ensure <strong>Query Folding</strong> is taking place.</li>
+                            <li><strong>DAX:</strong> Write efficient measures. Avoid iterators (like `SUMX`) over large tables when a simple aggregate (like `SUM`) will do. Use variables to store intermediate results.</li>
+                            <li><strong>Visuals:</strong> Minimize the number of visuals on a single page. Use the <strong>Performance Analyzer</strong> to identify slow visuals.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Cards - DAX -->
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is DAX? Give an example.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>DAX (Data Analysis Expressions)</strong> is a formula language used in Power BI (and other Microsoft tools) to create custom calculations. These calculations are called <strong>Measures</strong> and <strong>Calculated Columns</strong>.</p>
+                        <p class="mt-2"><strong>Example Measure:</strong> A formula to sum revenue only for a specific year.</p>
+                        <pre class="bg-stone-100 p-2 rounded-md text-sm mt-1"><code>Sales 2025 = CALCULATE( SUM(Sales[Revenue]), Sales[Year] = 2025 )</code></pre>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain **Filter Context** vs. **Row Context** (the two contexts of DAX).</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Row Context</strong> is the context of the current row of a table. It is active when creating a Calculated Column or when using an iterator function like `SUMX` or `RANKX`. It allows you to reference columns in the current row.</p>
+                        <p class="mt-2"><strong>Filter Context</strong> is the set of filters applied to a calculation. It is dynamic and built from report elements (slicers, visual axes, filters). The **`CALCULATE`** function is central to DAX as it allows you to manipulate and modify the Filter Context, enabling complex calculations like comparisons and time intelligence.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is the difference between `CALCULATE` and `CALCULATETABLE`?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Both functions modify the filter context, but their results are different:</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>`CALCULATE`</strong> is a **scalar** function. It returns a single aggregated value (a measure). It's used for nearly every complex measure in DAX.</li>
+                            <li><strong>`CALCULATETABLE`</strong> is a **table** function. It returns an entire table as its result. It's often used as the first argument within other table functions (like `FILTER` or `SUMX`) or in the New Table feature to define a dynamic table based on modified filters.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain the difference between a Measure and a Calculated Column.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Calculated Columns:</strong></p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Computed during data refresh and stored in the model.</li>
+                            <li>Consumes RAM (memory) because the values are stored.</li>
+                            <li>Operates on a row-by-row context (e.g., `Price * Quantity`).</li>
+                            <li>Best used for static, row-level values (like categorizing data).</li>
+                        </ul>
+                        <p class="mt-4"><strong>Measures:</strong></p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>Evaluated at query-time (when you use them in a visual).</li>
+                            <li>Does not consume RAM.</li>
+                            <li>Operates over an aggregate context (e.g., `SUM(Sales[Revenue])`).</li>
+                            <li>Best used for aggregations that need to respond to filters (slicers, etc.).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Difference between SUM() and SUMX() in DAX?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>`SUM()`</strong> is a simple aggregation function. It sums all values in a single, existing column. **`SUMX()`** is an **iterator function**. It iterates over a table, row by row, performs a calculation for each row, and then sums the results of those calculations. It's used when you need to do row-level math *before* aggregating, which is necessary when calculating profit or revenue from base columns (e.g., Price * Quantity).</p>
+                        <pre class="bg-stone-100 p-2 rounded-md text-sm mt-1"><code>Total Revenue = SUMX(Sales, Sales[Price] * Sales[Quantity])</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain the difference between ALL() and ALLSELECTED() in DAX.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Both are filter modifier functions, often used with `CALCULATE`.</p>
+                        <p class="mt-2"><strong>`ALL()`:</strong> Ignores all filters, returning all rows in the table. If you calculate `% of Total`, you use `ALL()` to get the grand total denominator, regardless of what the user has sliced.</p>
+                        <p class="mt-2"><strong>`ALLSELECTED()`:</strong> Ignores filters from within the visual, but *respects* filters coming from outside (like slicers or other visuals). It's used to get the total of what the user has "selected" on the page, which is useful for "Percentage of Grand Total" when the grand total should only include selected categories.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is the key difference between RELATED() and LOOKUPVALUE()?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>`RELATED()`</strong> requires a <strong>pre-existing relationship</strong> between the two tables. It's used in a calculated column to pull a value from the "one" side of a one-to-many relationship (e.g., pulling `Product[Category]` into the 'Sales' table). It's generally faster.</p>
+                        <p class="mt-2"><strong>`LOOKUPVALUE()`</strong> does <strong>not</strong> require a formal relationship. It functions like VLOOKUP in Excel, using column values to perform a lookup. It's less efficient than `RELATED()` but necessary when a direct relationship cannot or should not be established.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you compare Sales from Current Month to Same Month of Previous Year?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>You use DAX time-intelligence functions within `CALCULATE`. The most common function for this is <strong>`SAMEPERIODLASTYEAR()`</strong>. This requires a dedicated **Date table** marked as such in your model.</p>
+                        <pre class="bg-stone-100 p-2 rounded-md text-sm mt-1"><code>Sales PY = CALCULATE( [Total Sales], SAMEPERIODLASTYEAR('Date'[Date]) )</code></pre>
+                        <p class="mt-2">Other functions like `PARALLELPERIOD` or `DATEADD` can also be used.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="dax">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you create Running Totals or Top-N Rankings?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Running Total:</strong> You use `CALCULATE` with a filter that includes all dates up to the current date in context. For example:</p>
+                        <pre class="bg-stone-100 p-2 rounded-md text-sm mt-1"><code>Running Total Sales = CALCULATE( [Total Sales], FILTER( ALL('Date'), 'Date'[Date] <= MAX('Date'[Date]) ) )</code></pre>
+                        <p class="mt-2"><strong>Top-N Ranking:</strong> You use the <strong>`RANKX()`</strong> iterator function. This function iterates over a table and ranks each item based on a measure expression.</p>
+                        <pre class="bg-stone-100 p-2 rounded-md text-sm mt-1"><code>Product Rank = RANKX( ALL(Products), [Total Sales], , DESC )</code></pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Cards - REPORTING & VISUALS -->
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">When should you use a **Card** visual, and what is a **Gauge** visual used for?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>The **Card** visual is used to display a single, large number that represents a crucial metric or **KPI** (e.g., Total Revenue, Number of Open Tickets). Its primary job is to provide instant status.</p>
+                        <p class="mt-2">The **Gauge** visual is specifically used to compare a single measure against a target or goal. It visually represents the progress towards that goal using a radial or linear scale (e.g., showing 85% of the annual sales target has been achieved), making it excellent for performance tracking.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How can you integrate **R or Python visuals** into Power BI?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>Power BI allows you to use R and Python scripts directly within the report canvas. The process is:</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li>Enable R/Python scripting in Power BI Desktop options.</li>
+                            <li>Add an R or Python visual to the canvas.</li>
+                            <li>Drag the required data fields into the visual's Values pane.</li>
+                            <li>Write the script (which uses the input data as a Pandas DataFrame) to process the data and generate a visual using libraries like Matplotlib or Seaborn.</li>
+                        </ol>
+                        <p class="mt-2">This is used for advanced statistical analysis, machine learning predictions, or custom visualizations not available in the standard library.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you build reports based on client requirements?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>This is a process-oriented question. A good answer involves:</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li><strong>Communication:</strong> Meet with clients/stakeholders to understand their business problems, not just what they *think* they want to see.</li>
+                            <li><strong>Gather KPIs:</strong> Identify the Key Performance Indicators (KPIs) that matter to them. What questions do they need to answer?</li>
+                            <li><strong>Mockup/Prototype:</strong> Create a low-fidelity mockup (wireframe) to align on layout and visuals before building.</li>
+                            <li><strong>Iterate:</strong> Build the report, present it, gather feedback, and iterate. Ensure data is accurate and visuals are clear and uncluttered.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">Explain a recent Power BI project you worked on.</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>This is a personal scenario. You should structure your answer using the STAR method (Situation, Task, Action, Result).</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li><strong>Situation:</strong> "The sales department was tracking performance using scattered Excel files, and it took 3 days to build a monthly report."</li>
+                            <li><strong>Task:</strong> "My task was to centralize data and build an automated dashboard showing real-time sales KPIs."</li>
+                            <li><strong>Action:</strong> "I connected Power Query to the SQL database and two Excel files. I built a star schema data model. I created DAX measures for YTD Sales, YoY Growth, and Sales vs. Target. I then built a 3-page report with slicers for region and salesperson."</li>
+                            <li><strong>Result:</strong> "The final report refreshed daily and gave managers instant insight into performance, saving 3 days of manual work per month."</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you create dynamic dashboards with bookmarks, slicers, and navigation?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Slicers</strong> are visuals that filter other visuals on the page. <strong>Bookmarks</strong> are used to save a specific "state" of a report page (e.g., certain filters applied, specific visuals shown/hidden). <strong>Buttons</strong> can then be linked to these bookmarks to create custom navigation. For example, you could have a "Summary" button and a "Details" button that use bookmarks to show or hide a detailed table, making the report feel like an interactive app.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">When a visual is loading slowly, what tools can you use to diagnose it?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>There are three main methods/tools:</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li><strong>Performance Analyzer:</strong> This tool is built into Power BI Desktop. You can record interactions and it will show you the time taken by the DAX query, the visual rendering, and other processes for each visual.</li>
+                            <li><strong>DAX Studio:</strong> An external tool used to connect to your model and analyze query performance in extreme detail. You can copy the query from the Performance Analyzer and run it in DAX Studio.</li>
+                            <li><strong>DAX Measure Optimization:</strong> Manually analyzing the DAX measures used in the visual to look for inefficiencies (e.g., nested iterators, inefficient filters).</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="reporting">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">When is it most appropriate to use an Area Chart?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>An <strong>Area Chart</strong> (which is essentially a line chart with the area below it filled in) is best used for showing <strong>trends over time</strong>, particularly when you want to emphasize the <strong>volume or magnitude</strong> of change. It's also very effective when comparing the performance of two or more categories (a stacked area chart) to show the part-to-whole relationship over time.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Cards - SECURITY -->
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="security">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">How do you share a Power BI report with an **external user** (outside your organization)?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p>To share content with external users, they must first be added as **Guest Users** in your organization's Azure Active Directory (Azure AD) by an administrator. Once added, the report owner can share the content (report, dashboard, or app) directly with that external user's email address. Both the sharing user and the external user typically require a **Power BI Pro license** or the content must be hosted in a Premium/Fabric capacity.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="security">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is RLS (Row-Level Security)?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>RLS (Row-Level Security)</strong> is a feature used to restrict data access for certain users. You create "roles" in Power BI Desktop ("Manage Roles") and define DAX filter expressions for each role. For example, a "USA" role might have the DAX filter `[Region] = "USA"`. When a user assigned to that role views the report in the Power BI Service, they will only see data for the USA region.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="qa-card bg-white rounded-lg shadow-md overflow-hidden" data-category="security">
+                <div class="qa-question p-5 cursor-pointer flex justify-between items-center">
+                    <h3 class="font-semibold text-lg text-sky-800">What is the difference between static and dynamic RLS?</h3>
+                    <span class="toggle-icon text-sky-600 text-2xl font-light">+</span>
+                </div>
+                <div class="qa-answer text-stone-700">
+                    <div class="px-5 pb-5 border-t border-gray-100 pt-4">
+                        <p><strong>Static RLS:</strong> You manually create a role for each distinct filter (e.g., a "USA" role, a "Canada" role, a "UK" role). In the Power BI Service, you must then manually assign users to each role. This is hard to maintain if you have many roles or users.</p>
+                        <p class="mt-2"><strong>Dynamic RLS:</strong> You create a single role, typically using a DAX function like <strong>`USERPRINCIPALNAME()`</strong>, which returns the logged-in user's email address. This email is then used to filter a "security table" in your data model. This way, the data is automatically filtered based on who is logged in, and you only have to manage the security table, not the roles.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <footer class="text-center py-8 text-stone-500 text-sm">
+        <p>Interactive Study Guide created from source document and expanded with additional content.</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const qaContainer = document.getElementById('qa-container');
+            const navButtons = document.querySelectorAll('.nav-btn');
+            
+            qaContainer.addEventListener('click', (e) => {
+                const questionHeader = e.target.closest('.qa-question');
+                if (!questionHeader) return;
+
+                const card = questionHeader.closest('.qa-card');
+                const answer = card.querySelector('.qa-answer');
+                const icon = card.querySelector('.toggle-icon');
+                const isOpen = answer.classList.contains('is-open');
+
+                if (isOpen) {
+                    answer.classList.remove('is-open');
+                    icon.textContent = '+';
+                } else {
+                    // Close all other open answers
+                    document.querySelectorAll('.qa-answer.is-open').forEach(openAnswer => {
+                        openAnswer.classList.remove('is-open');
+                        openAnswer.closest('.qa-card').querySelector('.toggle-icon').textContent = '+';
+                    });
+                    
+                    // Open the selected answer
+                    answer.classList.add('is-open');
+                    icon.textContent = '−';
+                }
+            });
+
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const category = btn.dataset.category;
+
+                    navButtons.forEach(b => {
+                        b.classList.remove('active-nav');
+                        b.classList.add('inactive-nav');
+                    });
+                    btn.classList.add('active-nav');
+                    btn.classList.remove('inactive-nav');
+
+                    // Close all open answers when switching categories
+                    document.querySelectorAll('.qa-answer.is-open').forEach(openAnswer => {
+                        openAnswer.classList.remove('is-open');
+                        openAnswer.closest('.qa-card').querySelector('.toggle-icon').textContent = '+';
+                    });
+
+                    const allItems = qaContainer.querySelectorAll('.qa-card, .section-intro');
+                    allItems.forEach(item => {
+                        const itemCategory = item.dataset.category;
+                        if (category === 'all' || itemCategory === category) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+
+</body>
+</html>
